@@ -6,7 +6,7 @@
 /moonloader/*
 
 !/moonloader/dyom.lua
-!/moonloader/dvn.lua
+!/moonloader/dart.lua
 !/moonloader/lib/
 !/moonloader/lib/**/*
 

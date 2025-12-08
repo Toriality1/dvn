@@ -1,7 +1,7 @@
-script_name("DVN")
+script_name("DART")
 script_author("Toriality")
 script_version("2.0")
-script_description("Dialogues and interactions for DYOM")
+script_description("The ultimate addon for DYOM Artisans")
 
 local dyom = require("dyom")
 local inicfg = require "inicfg"
@@ -39,7 +39,7 @@ ffi.cdef [[
     struct ShaderConfig* GetShaderConfigPtr();
 ]]
 
-local ffi_lib = ffi.load("shader.asi") -- Replace your_mod_name
+local ffi_lib = ffi.load("shader.asi")
 local cfg = ffi_lib.GetShaderConfigPtr()
 
 -- ----------------------------------
@@ -55,7 +55,8 @@ local ACTOR_INTERACTION_RADIUS = 1.5
 local DEFAULT_DISABLE_OUTCOME_SOUNDS = 1
 local DEFAULT_AMMO = 200
 
-local RESET_INI_CHEAT = "RESET"
+local RESET_INI_CHEAT = "WHITEWASH"
+local SHADER_PREVIEW_TOGGLE_CHEAT = "COLORMYPENCILS"
 
 local R = {
   MONEY_HIGHER_THAN = "_requires_money_higher_than",
@@ -340,14 +341,14 @@ local S = {
 -- Variables
 -- ------------------------------------------
 
-local dvn_enabled = false
+local dart_enabled = false
 local menu_handle = 0
 
-local actor_dvn_active = {}
+local actor_dart_active = {}
 local actor_names = {}
 
 local default_ini = {
-  dvn = {
+  dart = {
     disable_outcome_sounds = DEFAULT_DISABLE_OUTCOME_SOUNDS,
     default_actor_interaction_message = ACTOR_INTERACTION_MESSAGE
   }
@@ -372,7 +373,7 @@ end
 local function playSound(sound_id)
   if
       ini ~= nil and
-      ini["dvn"]["disable_outcome_sounds"] ~= 1 and
+      ini["dart"]["disable_outcome_sounds"] ~= 1 and
       sound_id ~= nil
   then
     local px, py, pz = getCharCoordinates(PLAYER_PED)
@@ -382,7 +383,7 @@ end
 
 local function isActorValidEntity(index)
   if
-      actor_dvn_active[index] == true and
+      actor_dart_active[index] == true and
       doesCharExist(dyom.getActorHandle(index)) == true
   then
     if
@@ -997,8 +998,8 @@ local function handleHelpDisplay(actor_section)
     if ini ~= nil and ini[actor_section][help_message_string] ~= nil then
       local help_message = ini[actor_section][help_message_string]
       selectedItem = getMenuItemSelected(menu_handle)
-      setGxtEntry("DVNH", help_message)
-      printHelpForever("DVNH")
+      setGxtEntry("DARTH", help_message)
+      printHelpForever("DARTH")
     end
   end
 
@@ -1014,7 +1015,7 @@ local function setupActors()
   end
 
   -- Reset actors
-  actor_dvn_active = {}
+  actor_dart_active = {}
   actor_names = {}
 
   for i = 0, (MAX_ACTORS - 1) do
@@ -1022,11 +1023,11 @@ local function setupActors()
     local actor_section = "actor_" .. ini_index
 
     if ini[actor_section] ~= nil then
-      actor_dvn_active[i] = true
+      actor_dart_active[i] = true
       actor_names[i] = ini[actor_section].name or "person"
       print("Actor " .. ini_index .. ": " .. actor_names[i])
     else
-      actor_dvn_active[i] = false
+      actor_dart_active[i] = false
     end
   end
 end
@@ -1039,11 +1040,11 @@ local function loadConfig()
   ini = inicfg.load(default_ini, sd)
 
   if ini then
-    dvn_enabled = true
+    dart_enabled = true
     print("Loaded " .. sd .. ".ini")
     setupActors()
   else
-    dvn_enabled = false
+    dart_enabled = false
     print("Failed to load " .. sd .. ".ini")
   end
 end
@@ -1189,22 +1190,22 @@ local function createInteractionMenu(actor_section, name, entity)
   if ini == nil then return end
 
   setPlayerControl(PLAYER_HANDLE, false)
-  setGxtEntry("DVNM", name)
+  setGxtEntry("DARTM", name)
 
-  menu_handle = createMenu("DVNM", 18.0, 170.0, 200.0, 1, true, true, 0)
+  menu_handle = createMenu("DARTM", 18.0, 170.0, 200.0, 1, true, true, 0)
 
   for i = 1, MAX_MENU_CHOICES do
     if ini[actor_section][i] ~= nil then
-      setGxtEntry("DVN" .. i, ini[actor_section][i])
+      setGxtEntry("DART" .. i, ini[actor_section][i])
     else
       activateMenuItem(menu_handle, i - 1, false)
     end
   end
 
   setMenuColumn(
-    menu_handle, 0, "DUMMY", "DVN1",
-    "DVN2", "DVN3", "DVN4", "DVN5", "DVN6",
-    "DVN7", "DVN8", "DVN9", "DVN10", "DUMMY", "DUMMY"
+    menu_handle, 0, "DUMMY", "DART1",
+    "DART2", "DART3", "DART4", "DART5", "DART6",
+    "DART7", "DART8", "DART9", "DART10", "DUMMY", "DUMMY"
   )
 
   taskTurnCharToFaceChar(PLAYER_PED, entity)
@@ -1237,7 +1238,7 @@ dyom.onMissionTick = function()
   end
 
   -- If still failed to load ini, stop here
-  if dvn_enabled == false or ini == nil then
+  if dart_enabled == false or ini == nil then
     return
   end
 
@@ -1268,7 +1269,7 @@ dyom.onMissionTick = function()
         clearPrints()
         printStringNow(
           buildInteractionString(
-            ini["dvn"]["default_actor_interaction_message"],
+            ini["dart"]["default_actor_interaction_message"],
             actor_name),
           300
         )
@@ -1296,13 +1297,6 @@ function main()
     if dyom.getSD() == nil then
       goto continue_loop
     end
-
-
-    cfg.vignetteRound = 0.4 -- Perfect circle
-    cfg.vignetteStart = 1.0 -- Vignette starts closer to the center
-    cfg.vignetteWidth = 1.0 -- Soft edge gradient
-    cfg.vignetteAlpha = 0.9 -- Make the vignette dark
-    cfg.vignetteMode = 1
 
     dyom.init(
       dyom.onMissionStart,
